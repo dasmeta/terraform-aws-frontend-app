@@ -93,10 +93,16 @@ variable "s3_configs" {
 
 variable "cdn_configs" {
   type = object({
-    default_root_object  = optional(string, "index.html")
-    s3_behavior          = optional(any, {})
-    s3_is_default_origin = optional(bool, true)
-    additional_origins   = optional(any, [])
+    default_root_object  = optional(string, "index.html") # Object served for the distribution root.
+    s3_behavior          = optional(any, {})              # Cache behavior for the S3 origin.
+    s3_is_default_origin = optional(bool, true)           # Whether S3 handles requests not matched by another origin.
+    additional_origins   = optional(any, [])              # Additional origin and cache behavior definitions.
+    custom_error_response = optional(list(object({        # Distribution-wide responses for origin errors; empty preserves existing behavior.
+      error_code            = number                      # Origin HTTP error status to customize.
+      response_code         = optional(number)            # HTTP status returned to the viewer.
+      response_page_path    = optional(string)            # Origin object path used for the error response.
+      error_caching_min_ttl = optional(number)            # Minimum error caching duration in seconds.
+    })), [])
   })
   default     = {}
   description = "CDN configuration options"
